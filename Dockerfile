@@ -1,4 +1,4 @@
-FROM ghcr.io/cyber-dojo/sinatra-base:4d448af@sha256:d2d3fd0451afc5954ea4433e41f6f17ad6ad856bf607c9cd23dd4cf9c32b6ce8 AS base
+FROM ghcr.io/cyber-dojo/sinatra-base:dde69fa@sha256:43ee70998bb78c7c8e73a18ae6980788ac2367709864eb7ef1c20beb0243b877 AS base
 # The FROM statement above is typically set via an automated pull-request from the sinatra-base repo
 
 # ============== creator ==============
