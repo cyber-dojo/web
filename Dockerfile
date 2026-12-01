@@ -4,8 +4,9 @@ FROM ghcr.io/cyber-dojo/sinatra-base:dde69fa@sha256:43ee70998bb78c7c8e73a18ae698
 # path_coverage measures which paths through each decision and method the
 # tests take, alongside SimpleCov's line and branch coverage. It is used only
 # by the test suites (app-*/test/coverage.rb). It is pinned to keep the image
-# reproducible, at the version the sibling repos (eg saver) pin.
-FROM base AS base-with-path-coverage
+# reproducible, at the version the sibling repos (eg saver) pin. It is installed
+# in the base stage because CI runs the server tests in that bare image, and the
+# deployed images must carry the same packages as it.
 RUN gem install --no-document path_coverage --version 0.7.2
 
 # ============== creator ==============
@@ -19,7 +20,7 @@ COPY common/stylesheets /app/app/assets/stylesheets/common
 COPY common/javascripts /app/app/assets/javascripts/common
 RUN /app/config/compile.sh /tmp/out
 
-FROM base-with-path-coverage AS creator
+FROM base AS creator
 LABEL maintainer=jon@jaggersoft.com
 ARG COMMIT_SHA
 ENV SHA=${COMMIT_SHA}
@@ -42,7 +43,7 @@ COPY app-dashboard/source/server/dashboard/assets/stylesheets /app/app/assets/st
 COPY common/stylesheets /app/app/assets/stylesheets/common
 RUN /app/config/compile.sh /tmp/out
 
-FROM base-with-path-coverage AS dashboard
+FROM base AS dashboard
 LABEL maintainer=jon@jaggersoft.com
 ARG COMMIT_SHA
 ENV SHA=${COMMIT_SHA}
@@ -72,7 +73,7 @@ RUN /app/config/compile.sh /tmp/out
 FROM scratch AS web-assets-files
 COPY --from=web-assets /tmp/out/app.css /tmp/out/app.js /
 
-FROM base-with-path-coverage AS web
+FROM base AS web
 LABEL maintainer=jon@jaggersoft.com
 ARG COMMIT_SHA
 ENV SHA=${COMMIT_SHA}
