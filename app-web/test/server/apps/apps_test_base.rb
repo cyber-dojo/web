@@ -25,15 +25,15 @@ class AppsTestBase < TestBase
   include TestExternalHelpers
   include TestHexIdHelpers
 
-  def in_kata(options={}, &block)
-    create_language_kata(options)
+  def in_kata(&block)
+    create_language_kata
     @files = plain(kata.event(-1)['files'])
     block.call(kata)
   end
 
-  def create_language_kata(options = {})
+  def create_language_kata
     @manifest = starter_manifest
-    @manifest['version'] = (options[:version] || 2)
+    @manifest['version'] = 2
     @id = saver.kata_create(@manifest)
     nil
   end
@@ -61,9 +61,11 @@ class AppsTestBase < TestBase
     wait_until_committed(@id, params[:tab_seq])
   end
 
-  def post_run_tests(options = {})
-    params = run_test_params(options)
-    post_json '/kata/run_tests/' + (options[:id] || kata.id), params
+  # Keyword arguments rather than an options hash, so a misspelt option fails
+  # loudly instead of being silently ignored.
+  def post_run_tests(id: kata.id, **run_options)
+    params = run_test_params(**run_options)
+    post_json "/kata/run_tests/#{id}", params
     assert last_response.ok?, last_response.body
     # A run_tests with a pending edit commits two events sharing one tab_seq (the
     # underneath file_edit, then the light); post_json's tab_seq wait can return on
@@ -76,19 +78,19 @@ class AppsTestBase < TestBase
   # POSTs a [test] run without waiting for a committed event, for a test whose
   # spooler write is arranged to fail: there is nothing to wait for, and
   # post_run_tests would burn both its commit timeouts before returning.
-  def post_run_tests_failing_write(options = {})
-    post '/kata/run_tests/' + (options[:id] || kata.id), run_test_params(options)
+  def post_run_tests_failing_write(**run_options)
+    post "/kata/run_tests/#{kata.id}", run_test_params(**run_options)
   end
 
-  def run_test_params(options = {})
+  def run_test_params(predicted: 'none', rag_lambda: @manifest['rag_lambda'])
     {
       image_name:   @manifest['image_name'],
-      max_seconds:  (options[:max_seconds] || @manifest['max_seconds']),
+      max_seconds:  @manifest['max_seconds'],
       file_content: @files,
-      predicted:    (options[:predicted]   || 'none'),
-      rag_lambda:   (options[:rag_lambda]  || @manifest['rag_lambda']),
-      tab_id:       (options[:tab_id]      || tab_id),
-      tab_seq:      (options[:tab_seq]     || next_tab_seq)
+      predicted:    predicted,
+      rag_lambda:   rag_lambda,
+      tab_id:       tab_id,
+      tab_seq:      next_tab_seq
     }
   end
 

@@ -86,6 +86,17 @@ module SaverDataBuilder
                })
   end
 
+  # Renames hiker.sh to the given name, giving the avatar an inter-test event
+  # whose summary names the file only as its new_filename.
+  def rename_a_file(kata_id, new_filename)
+    files = saver_get('kata_event', { id: kata_id, index: 0 })['files']
+    saver_post('kata_file_rename', {
+                 id: kata_id, files: files,
+                 old_filename: 'hiker.sh', new_filename: new_filename,
+                 laptop_id: LAPTOP_ID, tab_seq: 6
+               })
+  end
+
   # A group manifest for the given LTF display-name, which must be a real one
   # (eg 'Bash, bats', 'Python, pytest', 'Ruby, MiniTest'). Every LTF shares the
   # same Bash/bats image and files; only the display-name differs. That mirrors

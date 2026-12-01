@@ -1,4 +1,5 @@
 require_relative 'services_test_base'
+require_source 'apps/app_base'
 
 class CaptureStdoutStderrTest < ServicesTestBase
 
@@ -25,6 +26,16 @@ class CaptureStdoutStderrTest < ServicesTestBase
     # but the process-global streams must be left untouched (thread-safety)
     assert_same outer_stdout, inner_stdout, :global_stdout_not_swapped
     assert_same outer_stderr, inner_stderr, :global_stderr_not_swapped
+  end
+
+  test 'Cp7a42', %w(
+  | outside capture_stdout_stderr, as in production, the apps and the
+  | http-json responder write their diagnostics to the process-global $stdout.
+  ) do
+    app = AppBase.new!(externals)
+    responder = HttpJson::Responder.new(nil, RunnerService::Error)
+    assert_same $stdout, app.stdout_stream
+    assert_same $stdout, responder.send(:stdout_stream)
   end
 
 end

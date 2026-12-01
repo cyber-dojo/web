@@ -143,15 +143,11 @@ class SaverServiceTest < ServicesTestBase
     kata_ran_tests(kid, files, content('stdout'), content('stderr'), 0, ran_summary('green'), laptop_id, next_tab_seq)
 
     now_index = saver.kata_events(kid).size - 1
-    diffs = saver.diff_lines(kid, 1, now_index)
-
-    changed = diffs.select { |d| d['type'] == 'changed' }
-    assert_equal 1, changed.size
+    by_type = saver.diff_lines(kid, 1, now_index).group_by { |d| d['type'] }
+    assert_equal({ 'changed' => 1, 'unchanged' => 4 }, by_type.transform_values(&:size))
+    changed = by_type['changed']
     assert_equal 'hiker.sh', changed[0]['new_filename']
     assert_equal({ 'added' => 1, 'deleted' => 1, 'same' => 5 }, changed[0]['line_counts'])
-
-    unchanged = diffs.select { |d| d['type'] == 'unchanged' }
-    assert_equal 4, unchanged.size
   end
 
   #- - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -167,16 +163,12 @@ class SaverServiceTest < ServicesTestBase
     kata_ran_tests(kid, files, content('stdout'), content('stderr'), 0, ran_summary('green'), laptop_id, next_tab_seq)
 
     now_index = saver.kata_events(kid).size - 1
-    diffs = saver.diff_summary(kid, 1, now_index)
-
-    changed = diffs.select { |d| d['type'] == 'changed' }
-    assert_equal 1, changed.size
+    by_type = saver.diff_summary(kid, 1, now_index).group_by { |d| d['type'] }
+    assert_equal({ 'changed' => 1, 'unchanged' => 4 }, by_type.transform_values(&:size))
+    changed = by_type['changed']
     assert_equal 'hiker.sh', changed[0]['new_filename']
     assert_equal({ 'added' => 1, 'deleted' => 1, 'same' => 5 }, changed[0]['line_counts'])
     assert_nil changed[0]['lines']
-
-    unchanged = diffs.select { |d| d['type'] == 'unchanged' }
-    assert_equal 4, unchanged.size
   end
 
 end

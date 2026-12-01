@@ -7,7 +7,7 @@ class PredictedTest  < AppsTestBase
   ) do
     in_kata do |kata|
       runner.stub_run({outcome: 'red'})
-      post_run_tests({predicted: 'red'})
+      post_run_tests(predicted: 'red')
       last = kata.event(-1)
       assert_equal 'red', last['predicted']
       assert_equal 'red', last['colour']
@@ -21,7 +21,7 @@ class PredictedTest  < AppsTestBase
   ) do
     in_kata do |kata|
       runner.stub_run({outcome: 'amber'})
-      post_run_tests({predicted: 'red'})
+      post_run_tests(predicted: 'red')
       last = kata.event(-1)
       assert_equal 'red', last['predicted']
       assert_equal 'amber', last['colour']

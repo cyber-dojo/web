@@ -7,7 +7,7 @@ class ConfigRuMountsCreatorPrefixOnlyTest < CreatorTestBase
   # test needs the rack app config.ru builds, because where the app is mounted
   # is decided only there.
   def app
-    @app ||= Rack::Builder.parse_file(
+    Rack::Builder.parse_file(
       File.expand_path('../../source/config/config.ru', __dir__)
     )
   end

@@ -90,12 +90,59 @@ class HttpJsonTest < ServicesTestBase
     end
   end
 
+  class HttpJsonRequesterExceptionHashNoBodyStub
+    def initialize(_hostname, _port)
+    end
+    def request(_req)
+      exception = HttpJsonTest.new(nil).runner_exception.except('body')
+      OpenStruct.new(body:JSON.generate({ 'exception' => exception }))
+    end
+  end
+
+  test '12D2CE',
+  'response.body with exception Hash that has no body raises its whole pretty JSON' do
+    set_http(HttpJsonRequesterExceptionHashNoBodyStub)
+    expected = {
+      'path' => '/ready',
+      'class' => 'Runner',
+      'message' => 'unversioned image_name',
+      'backtrace' => runner_exception['backtrace']
+    }
+    _stdout, stderr = capture_stdout_stderr do
+      error = assert_raises(RunnerService::Error) { runner.ready? }
+      assert_equal JSON.pretty_generate(expected), error.message, :error_message
+    end
+    assert_equal '', stderr, :stderr_is_empty
+  end
+
+  # - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+  class HttpJsonRequesterExceptionHashOnlyBodyStub
+    def initialize(_hostname, _port)
+    end
+    def request(_req)
+      OpenStruct.new(body:JSON.generate({ 'exception' => { 'body' => '{"id":"FxWwrr"}' } }))
+    end
+  end
+
+  test '12D2CF',
+  'response.body with exception Hash that has only a body raises an empty pretty JSON' do
+    set_http(HttpJsonRequesterExceptionHashOnlyBodyStub)
+    _stdout, stderr = capture_stdout_stderr do
+      error = assert_raises(RunnerService::Error) { runner.ready? }
+      assert_equal '{}', error.message, :error_message
+    end
+    assert_equal '', stderr, :stderr_is_empty
+  end
+
+  # - - - - - - - - - - - - - - - - - - - - - - - - - -
+
   test '12D2CB',
   'response.body with exception Hash raises its pretty JSON without the body' do
     set_http(HttpJsonRequesterExceptionHashStub)
     stdout,stderr = capture_stdout_stderr do
       error = assert_raises(RunnerService::Error) { runner.ready? }
-      expected = runner_exception.reject { |key,_| key == 'body' }
+      expected = runner_exception.except('body')
       assert_equal JSON.pretty_generate(expected), error.message, :error_message
     end
     assert_equal '', stderr, :stderr_is_empty

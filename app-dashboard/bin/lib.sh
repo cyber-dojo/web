@@ -31,7 +31,6 @@ remove_old_images()
   # grep exits non-zero when the machine holds no dashboard image, eg one whose
   # images have just been cleared, so an empty list must not end the build.
   local -r dil=$(docker image ls --format "{{.Repository}}:{{.Tag}}" | grep dashboard || true)
-  remove_all_but_current "${dil}" "${CYBER_DOJO_DASHBOARD_CLIENT_IMAGE}"
   remove_all_but_current "${dil}" "${CYBER_DOJO_DASHBOARD_IMAGE}"
   remove_all_but_current "${dil}" cyberdojo/dashboard
   # Reclaim the dangling layers left behind by removing the old tagged images
@@ -159,7 +158,7 @@ copy_in_saver_test_data()
 
 echo_warnings()
 {
-  local -r SERVICE_NAME="${1}" # {client|server}
+  local -r SERVICE_NAME="${1}" # eg dashboard
   local -r DOCKER_LOG=$(docker logs "${CONTAINER_NAME}" 2>&1)
   # Handle known warnings (eg waiting on Gem upgrade)
   # local -r SHADOW_WARNING="server.rb:(.*): warning: shadowing outer local variable - filename"

@@ -13,19 +13,8 @@ class RouteShaTest < CreatorTestBase
     assert_get_200_json(key = 'sha') do |jr|
       assert_equal [key], jr.keys, last_response.body
       sha = jr[key]
-      assert git_sha?(sha), sha
+      assert_equal ENV.fetch('SHA'), sha
+      assert_match(/\A[0-9a-f]{40}\z/, sha)
     end
-  end
-
-  private
-
-  def git_sha?(str)
-    str.instance_of?(String) &&
-      str.size == 40 &&
-      str.chars.all? { |ch| lo_hex?(ch) }
-  end
-
-  def lo_hex?(char)
-    '0123456789abcdef'.include?(char)
   end
 end

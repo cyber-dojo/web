@@ -11,9 +11,9 @@ show_help()
     local -r MY_NAME=$(basename "${BASH_SOURCE[0]}")
     cat <<- EOF
 
-    Use: ${MY_NAME} {server|client}
+    Use: ${MY_NAME} server
 
-    Check test coverage (and other metrics) for tests run from inside the client or server container only
+    Check test coverage (and other metrics) for tests run from inside the server container
 
 EOF
 }
@@ -25,16 +25,16 @@ check_args()
       show_help
       exit 0
       ;;
-    'server' | 'client')
+    'server')
       ;;
     '')
       show_help
-      stderr "no argument - must be 'client' or 'server'"
+      stderr "no argument - must be 'server'"
       exit_non_zero
       ;;
     *)
       show_help
-      stderr "argument is '${1:-}' - must be 'client' or 'server'"
+      stderr "argument is '${1:-}' - must be 'server'"
       exit_non_zero
   esac
 }
@@ -43,7 +43,7 @@ check_coverage()
 {
   check_args "$@"
 
-  local -r TYPE="${1}"           # {server|client}
+  local -r TYPE="${1}"           # server
   local -r TEST_LOG=test.log
   local -r HOST_TEST_DIR="${ROOT_DIR}/test/${TYPE}"
   local -r HOST_REPORTS_DIR="${ROOT_DIR}/reports/${TYPE}"  # where report json files have been written to

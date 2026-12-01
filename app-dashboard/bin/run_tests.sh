@@ -12,11 +12,10 @@ show_help()
     local -r MY_NAME=$(basename "${BASH_SOURCE[0]}")
     cat <<- EOF
 
-    Use: ${MY_NAME} {server|client} [ID...]
+    Use: ${MY_NAME} server [ID...]
 
     Options:
-      client  - run tests inside the client container only
-      server  - run tests inside the server container only
+      server  - run tests inside the server container
       ID...   - run tests matching these identifiers only
 
     Example:
@@ -39,17 +38,14 @@ check_args()
     'server')
       export USER="${CYBER_DOJO_DASHBOARD_SERVER_USER}"
       ;;
-    'client')
-      export USER="${CYBER_DOJO_DASHBOARD_CLIENT_USER}"
-      ;;
     '')
       show_help
-      stderr "no argument - must be 'client' or 'server'"
+      stderr "no argument - must be 'server'"
       exit_non_zero
       ;;
     *)
       show_help
-      stderr "first argument is '${1:-}' - must be 'client' or 'server'"
+      stderr "first argument is '${1:-}' - must be 'server'"
       exit_non_zero
   esac
 }
@@ -58,16 +54,11 @@ run_tests()
 {
   check_args "$@"
 
-  local -r TYPE="${1}"           # {server|client}
+  local -r TYPE="${1}"           # server
   local -r TEST_LOG=test.log
   local -r CONTAINER_COVERAGE_DIR="/tmp/reports"
   local -r HOST_REPORTS_DIR="${ROOT_DIR}/reports/${TYPE}"
-
-  if [ "${TYPE}" == 'server' ]; then 
-    local -r SERVICE=dashboard
-  else 
-    local -r SERVICE=client
-  fi
+  local -r SERVICE=dashboard
 
   # Don't do a build here, because in CI workflow, server image is built with GitHub Action
   docker compose --progress=plain up --no-build --wait --wait-timeout=15 "${SERVICE}"
