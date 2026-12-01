@@ -25,7 +25,7 @@ class RouteEnterTest < CreatorTestBase
         assert kata_exists?(kata_id), "kata_exists?(#{kata_id})"
         assert response.key?('group_index'), response.keys
         group_index = response['group_index']
-        assert group_index >= 0 && group_index < 64
+        assert_includes 0...64, group_index
       end
     end
   end

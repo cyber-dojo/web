@@ -19,10 +19,6 @@ echo_env_vars()
   echo CYBER_DOJO_DASHBOARD_SHA="$(image_sha)"
   echo CYBER_DOJO_DASHBOARD_TAG="$(image_tag)"
 
-  echo CYBER_DOJO_DASHBOARD_CLIENT_IMAGE=cyberdojo/dashboard-client
-  echo CYBER_DOJO_DASHBOARD_CLIENT_PORT=9999
-
-  echo CYBER_DOJO_DASHBOARD_CLIENT_USER=nobody
   echo CYBER_DOJO_DASHBOARD_SERVER_USER=nobody
 
   local -r AWS_ACCOUNT_ID=244531986313

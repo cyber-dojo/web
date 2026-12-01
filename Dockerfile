@@ -1,6 +1,13 @@
 FROM ghcr.io/cyber-dojo/sinatra-base:dde69fa@sha256:43ee70998bb78c7c8e73a18ae6980788ac2367709864eb7ef1c20beb0243b877 AS base
 # The FROM statement above is typically set via an automated pull-request from the sinatra-base repo
 
+# path_coverage measures which paths through each decision and method the
+# tests take, alongside SimpleCov's line and branch coverage. It is used only
+# by the test suites (app-*/test/coverage.rb). It is pinned to keep the image
+# reproducible, at the version the sibling repos (eg saver) pin.
+FROM base AS base-with-path-coverage
+RUN gem install --no-document path_coverage --version 0.7.2
+
 # ============== creator ==============
 # Compile the SCSS/JS assets to a single app.css and app.js.
 # The output is platform-independent text, so the stage runs on the build
@@ -12,7 +19,7 @@ COPY common/stylesheets /app/app/assets/stylesheets/common
 COPY common/javascripts /app/app/assets/javascripts/common
 RUN /app/config/compile.sh /tmp/out
 
-FROM base AS creator
+FROM base-with-path-coverage AS creator
 LABEL maintainer=jon@jaggersoft.com
 ARG COMMIT_SHA
 ENV SHA=${COMMIT_SHA}
@@ -35,7 +42,7 @@ COPY app-dashboard/source/server/dashboard/assets/stylesheets /app/app/assets/st
 COPY common/stylesheets /app/app/assets/stylesheets/common
 RUN /app/config/compile.sh /tmp/out
 
-FROM base AS dashboard
+FROM base-with-path-coverage AS dashboard
 LABEL maintainer=jon@jaggersoft.com
 ARG COMMIT_SHA
 ENV SHA=${COMMIT_SHA}
@@ -65,7 +72,7 @@ RUN /app/config/compile.sh /tmp/out
 FROM scratch AS web-assets-files
 COPY --from=web-assets /tmp/out/app.css /tmp/out/app.js /
 
-FROM base AS web
+FROM base-with-path-coverage AS web
 LABEL maintainer=jon@jaggersoft.com
 ARG COMMIT_SHA
 ENV SHA=${COMMIT_SHA}

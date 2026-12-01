@@ -10,6 +10,13 @@ class RunnerServiceTest < ServicesTestBase
 
   #- - - - - - - - - - - - - - - - - - - - - - - - - -
 
+  test '2BD3B1',
+  'externals use RunnerService as the runner class when a test sets no other' do
+    assert_equal RunnerService, Externals.new.runner_class
+  end
+
+  #- - - - - - - - - - - - - - - - - - - - - - - - - -
+
   test '2BD3A7',
   'response.body failure is mapped to exception' do
     set_http(HttpJsonRequesterNotJsonStub)

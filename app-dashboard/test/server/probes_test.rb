@@ -72,7 +72,8 @@ class ProbesTest < TestBase
   ) do
     assert_probe_200('sha') do |response|
       assert_equal ['sha'], response.keys, response
-      assert git_sha?(response['sha']), response['sha']
+      assert_equal ENV.fetch('SHA'), response['sha'], response
+      assert_match(/\A[0-9a-f]{40}\z/, response['sha'])
     end
   end
 
@@ -100,12 +101,5 @@ class ProbesTest < TestBase
   # True when obj is exactly false, rather than merely falsy.
   def false?(obj)
     obj.instance_of?(FalseClass)
-  end
-
-  # True when str is a 40-character lowercase hex git commit sha.
-  def git_sha?(str)
-    str.instance_of?(String) &&
-      str.size == 40 &&
-      str.chars.all? { |ch| '0123456789abcdef'.include?(ch) }
   end
 end

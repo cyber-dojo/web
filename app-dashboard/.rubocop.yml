@@ -62,7 +62,6 @@ Naming/MethodParameterName:
 
 Style/CaseEquality:
   Exclude:
-    - source/client/code/app_base.rb
     - source/server/config/config.ru
     - source/server/dashboard/app_base.rb
 

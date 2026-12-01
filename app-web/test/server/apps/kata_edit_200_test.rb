@@ -12,6 +12,24 @@ class KataEdit200Test  < AppsTestBase
   end
 
 
+  test 'BE79BC', %w(
+  | edit landing page for a version 1 kata that has never run its tests.
+  | Its last event is its creation event, which version 1 stores with no
+  | stdout, stderr or status, so the page shows empty ones.
+  ) do
+    externals.instance_exec { @saver = NeverRanSaver.new(saver) }
+    get '/kata/edit/H8NAvN'
+    assert_equal 200, last_response.status
+  end
+
+  # The real saver, except that a kata's last event is its creation event, as
+  # it is for a kata that has never run its tests.
+  class NeverRanSaver < SimpleDelegator
+    def kata_event(id, _index)
+      __getobj__.kata_event(id, 0)
+    end
+  end
+
   test 'BE79BB', %w(
   | j() encodes special characters in the edit page initial load
   ) do

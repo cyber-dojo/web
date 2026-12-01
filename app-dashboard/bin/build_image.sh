@@ -12,11 +12,10 @@ show_help()
     local -r MY_NAME=$(basename "${BASH_SOURCE[0]}")
     cat <<- EOF
 
-    Use: ${MY_NAME} {server|client}
+    Use: ${MY_NAME} server
 
     Options:
       server  - build the server image
-      client  - build the client image
 
 EOF
 }
@@ -28,7 +27,7 @@ check_args()
       show_help
       exit 0
       ;;
-    'server' | 'client')
+    'server')
       if [ "${CI:-}" == 'true' ]; then
         stderr "In CI workflow, image must be built with Github Action"
         exit_non_zero
@@ -36,12 +35,12 @@ check_args()
       ;;
     '')
       show_help
-      stderr "no argument - must be 'client' or 'server'"
+      stderr "no argument - must be 'server'"
       exit_non_zero
       ;;
     *)
       show_help
-      stderr "argument is '${1:-}' - must be 'client' or 'server'"
+      stderr "argument is '${1:-}' - must be 'server'"
       exit_non_zero
   esac
 }
@@ -49,17 +48,10 @@ check_args()
 build_image()
 {
   check_args "$@"
-  local -r type="${1}"
-
-  if [ "${type}" == 'server' ]; then
-    local -r service=dashboard
-  else 
-    local -r service=client
-  fi
 
   echo "Building server"
   echo "COMMIT_SHA=${COMMIT_SHA}"
-  docker compose build "${service}"
+  docker compose build dashboard
 
   local -r image_name="${CYBER_DOJO_DASHBOARD_IMAGE}:${CYBER_DOJO_DASHBOARD_TAG}"
   local -r sha_in_image=$(docker run --rm --entrypoint="" "${image_name}" sh -c 'echo -n ${SHA}')
@@ -70,20 +62,18 @@ build_image()
     exit_non_zero
   fi
 
-  if [ "${type}" == 'server' ]; then
-    # Tag image-name for local development where dashboard's name comes from echo_env_vars
-    docker tag "${image_name}" "cyberdojo/dashboard:${CYBER_DOJO_DASHBOARD_TAG}"
-    # After tagging, so this build is protected by its own tag, and removing an
-    # earlier build's tags takes its last tag with them and the image itself
-    # goes. check_args rejects both types inside CI, so this script only ever
-    # runs locally.
-    remove_old_images
-    echo
-    echo "  echo CYBER_DOJO_DASHBOARD_SHA=${CYBER_DOJO_DASHBOARD_SHA}"
-    echo "  echo CYBER_DOJO_DASHBOARD_TAG=${CYBER_DOJO_DASHBOARD_TAG}"
-    echo
-    echo "${image_name}"
-  fi
+  # Tag image-name for local development where dashboard's name comes from echo_env_vars
+  docker tag "${image_name}" "cyberdojo/dashboard:${CYBER_DOJO_DASHBOARD_TAG}"
+  # After tagging, so this build is protected by its own tag, and removing an
+  # earlier build's tags takes its last tag with them and the image itself
+  # goes. check_args rejects every run inside CI, so this script only ever
+  # runs locally.
+  remove_old_images
+  echo
+  echo "  echo CYBER_DOJO_DASHBOARD_SHA=${CYBER_DOJO_DASHBOARD_SHA}"
+  echo "  echo CYBER_DOJO_DASHBOARD_TAG=${CYBER_DOJO_DASHBOARD_TAG}"
+  echo
+  echo "${image_name}"
 }
 
 build_image "$@"

@@ -7,7 +7,7 @@ class ConfigRuMountsDashboardPrefixOnlyTest < TestBase
   # file needs the rack app config.ru builds, because everything here is about
   # the app being mounted under /dashboard.
   def app
-    @app ||= Rack::Builder.parse_file(
+    Rack::Builder.parse_file(
       File.expand_path('../../source/config/config.ru', __dir__)
     )
   end

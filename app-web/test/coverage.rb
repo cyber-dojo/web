@@ -1,4 +1,5 @@
 require 'simplecov'
+require 'path_coverage'
 require_relative 'simplecov_formatter_json'
 require_relative 'slim_json_reporter'
 require_relative 'slow_tests_reporter'
@@ -41,6 +42,31 @@ SimpleCov.start do
   # run never loads and report them as missed. Only string globs drive the
   # sweep, so the regexp includes the tests that did load and nothing else.
   cover('source/web/**/*.rb', %r{\Atest/})
+end
+
+# Prints each path through a decision or method that no test took. Its cover
+# globs sweep every match off disk, loaded or not, so they name only what the
+# server run loads: the client tests run from run_client.sh, never here.
+# The reporter files are required above, before it starts, so they are skipped.
+# So are the run's harness - all.rb boots it and test_hex_id_helpers.rb names
+# its tests - and dependent_display_names.rb, a script no test loads.
+PathCoverage.start do
+  root(APP_DIR)
+  coverage_dir("#{ENV.fetch('COVERAGE_ROOT')}/paths")
+  report(:gaps, :summary)
+  max_paths(8)
+  cover('source/web/**/*.rb')
+  cover('test/*.rb')
+  cover('test/server/**/*.rb')
+  skip('test/coverage.rb')
+  skip('test/simplecov_formatter_json.rb')
+  skip('test/slim_json_reporter.rb')
+  skip('test/slow_tests_reporter.rb')
+  skip('test/all.rb')
+  skip('test/test_hex_id_helpers.rb')
+  skip('test/dependent_display_names.rb')
+  group('code', 'source/web/**/*.rb')
+  group('test', 'test/*.rb', 'test/server/**/*.rb')
 end
 
 # HTML to read, JSON for the gate and the attestation to consume.

@@ -47,13 +47,16 @@ class HeartbeatTest < TestBase
   test 'h4b7t2', %w(
   | GET /heartbeat?minute_columns=false widens one column from a minute to
   | effectively forever, so a lone light still sits in column 0 but that
-  | column's time_tick spans 365000 days instead of one minute
+  | column's time_tick spans 365000 days instead of one minute.
+  | minute_columns=true, like no minute_columns, keeps one-minute columns.
   ) do
     group_id = create_group('Bash, bats')
     give_traffic_light(join_avatar(group_id))
 
     assert_equal({ '0' => [0, 0, 1] },
                  get_heartbeat(group_id)['time_ticks'])
+    assert_equal({ '0' => [0, 0, 1] },
+                 get_heartbeat(group_id, 'minute_columns=true')['time_ticks'])
     assert_equal({ '0' => [365_000, 0, 0] },
                  get_heartbeat(group_id, 'minute_columns=false')['time_ticks'])
   end
@@ -92,6 +95,23 @@ class HeartbeatTest < TestBase
     base = %w[colour index major_index minor_index previous_index time]
     assert_equal [['predicted'], ['revert'], ['checkout']],
                  lights.map { |light| light.keys.sort - base }, lights
+  end
+
+  # - - - - - - - - - - - - - - - - -
+
+  test 'h4b7t6', %w(
+  | a file-rename event's json carries the file's new name as its filename,
+  | since a rename's summary names the file only as its new_filename
+  ) do
+    group_id = create_group('Bash, bats')
+    kata_id = join_avatar(group_id)
+    give_traffic_light(kata_id)
+    rename_a_file(kata_id, 'hiker2.sh')
+
+    lights = lights_of(get_heartbeat(group_id, 'detailed=true'))
+    assert_equal [[1, 'green', nil], [2, 'file_rename', 'hiker2.sh']],
+                 lights.map { |light| [light['index'], light['colour'], light['filename']] },
+                 lights
   end
 
   # - - - - - - - - - - - - - - - - -
@@ -153,9 +173,10 @@ class HeartbeatTest < TestBase
   end
 
   # Every event the response shows, across all avatars and columns, index order.
+  # Its callers' lights are all within one minute, so no column is collapsed.
   def lights_of(response)
     response['avatars'].values.flat_map do |avatar|
-      avatar['lights'].values.select { |column| column.is_a?(Array) }.flatten
+      avatar['lights'].values.flatten
     end.sort_by { |light| light['index'] }
   end
   # Stands in for the saver so a test owns every light's time, which the real

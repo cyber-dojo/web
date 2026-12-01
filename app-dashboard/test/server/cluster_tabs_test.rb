@@ -108,7 +108,6 @@ class ClusterTabsTest < TestBase
 
   # The group id of the tab currently marked cluster-tab-active, or nil.
   def active_tab_id(html)
-    m = html.match(/cluster-tab-active"\s*data-group-id="([^"]+)"/m)
-    m && m[1]
+    html[/cluster-tab-active"\s*data-group-id="([^"]+)"/m, 1]
   end
 end

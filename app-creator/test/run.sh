@@ -4,10 +4,10 @@ set -Eeu
 readonly MY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export COVERAGE_ROOT="${1}" # /tmp/coverage
 readonly TEST_LOG="${2}"    # test.log
-readonly TYPE="${3}"        # client|server
+export TEST_TYPE="${3}"     # client|server, coverage.rb covers test/${TEST_TYPE}/
 shift; shift; shift
 
-readonly TEST_FILES=(${MY_DIR}/${TYPE}/*_test.rb)
+readonly TEST_FILES=(${MY_DIR}/${TEST_TYPE}/*_test.rb)
 readonly TEST_ARGS=(${@})
 
 readonly SCRIPT="

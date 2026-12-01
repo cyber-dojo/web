@@ -95,7 +95,46 @@ class RouteBadResponseTest < CreatorTestBase
     assert_equal '42', ex['message']
   end
 
+  qtest f28QNA: %w[
+    |when custom-start-points returns non-JSON to ready?
+    |the logged exception names custom-start-points as the failing service
+  ] do
+    externals.instance_exec { @custom_http = HttpAdapterStub.new('xxxx', '500') }
+    logs_service_error('CreatorApp::ExternalCustomStartPoints')
+  end
+
+  # - - - - - - - - - - - - - - - - -
+
+  qtest f28QNB: %w[
+    |when languages-start-points returns non-JSON to ready?
+    |the logged exception names languages-start-points as the failing service
+  ] do
+    externals.instance_exec { @languages_http = HttpAdapterStub.new('xxxx', '500') }
+    logs_service_error('CreatorApp::ExternalLanguagesStartPoints')
+  end
+
+  # - - - - - - - - - - - - - - - - -
+
+  qtest f28QNC: %w[
+    |when runner returns non-JSON to ready?
+    |the logged exception names runner as the failing service
+  ] do
+    externals.instance_exec { @runner_http = HttpAdapterStub.new('xxxx', '500') }
+    logs_service_error('CreatorApp::ExternalRunner')
+  end
+
   private
+
+  # GETs ready?, asserting it fails with a ServiceError from the named service
+  # whose body was not JSON.
+  def logs_service_error(name)
+    stdout, stderr = capture_io { get mounted_path('ready?') }
+    assert status?(500), status
+    assert_equal '', stderr
+    service = JSON.parse(stdout)['exception']['http_service']
+    assert_equal [name, 'ready?', 'body is not JSON'],
+                 [service['name'], service['path'], service['message']], stdout
+  end
 
   def stub_exercises_start_points(body, code)
     externals.instance_exec { @exercises_http = HttpAdapterStub.new(body, code) }

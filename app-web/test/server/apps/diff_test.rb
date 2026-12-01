@@ -18,15 +18,12 @@ class DiffTest < AppsTestBase
       get '/kata/diff_lines', { id: @id, was_index: was_index, now_index: now_index }
       assert last_response.ok?
 
-      diffs = json['diff_lines']
-      changed = diffs.select { |d| d['type'] == 'changed' }
-      assert_equal 1, changed.size
+      by_type = json['diff_lines'].group_by { |d| d['type'] }
+      assert_equal({ 'changed' => 1, 'unchanged' => 4 }, by_type.transform_values(&:size))
+      changed = by_type['changed']
       assert_equal 'hiker.sh', changed[0]['new_filename']
       assert_equal({ 'added' => 1, 'deleted' => 1, 'same' => 5 }, changed[0]['line_counts'])
       refute_nil changed[0]['lines']
-
-      unchanged = diffs.select { |d| d['type'] == 'unchanged' }
-      assert_equal 4, unchanged.size
     end
   end
 
@@ -47,15 +44,12 @@ class DiffTest < AppsTestBase
       get '/kata/diff_summary', { id: @id, was_index: was_index, now_index: now_index }
       assert last_response.ok?
 
-      diffs = json['diff_summary']
-      changed = diffs.select { |d| d['type'] == 'changed' }
-      assert_equal 1, changed.size
+      by_type = json['diff_summary'].group_by { |d| d['type'] }
+      assert_equal({ 'changed' => 1, 'unchanged' => 4 }, by_type.transform_values(&:size))
+      changed = by_type['changed']
       assert_equal 'hiker.sh', changed[0]['new_filename']
       assert_equal({ 'added' => 1, 'deleted' => 1, 'same' => 5 }, changed[0]['line_counts'])
       assert_nil changed[0]['lines']
-
-      unchanged = diffs.select { |d| d['type'] == 'unchanged' }
-      assert_equal 4, unchanged.size
     end
   end
 
