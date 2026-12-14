@@ -41,6 +41,7 @@ FROM --platform=$BUILDPLATFORM cyberdojo/asset_builder:4f30636 AS dashboard-asse
 COPY app-dashboard/source/server/dashboard/assets/javascripts /app/app/assets/javascripts
 COPY app-dashboard/source/server/dashboard/assets/stylesheets /app/app/assets/stylesheets
 COPY common/stylesheets /app/app/assets/stylesheets/common
+COPY common/javascripts /app/app/assets/javascripts/common
 RUN /app/config/compile.sh /tmp/out
 
 FROM base AS dashboard

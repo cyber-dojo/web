@@ -1,5 +1,6 @@
 require_relative 'app_base'
 require_relative 'prober'
+require_relative 'rag_scheme'
 require_relative 'helpers/gatherer'
 require_relative 'helpers/avatars_progress'
 
@@ -26,6 +27,7 @@ module DashboardApp
     get_delegate(Prober, :sha)
 
     get '/show/:id' do
+      @rag_scheme = RagScheme.from_browser(params, request.cookies)
       @id = params[:id]
       resolve_group_and_tabs
       redirect(cluster_url) if @cluster_id && @cluster_id != @id

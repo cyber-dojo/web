@@ -254,9 +254,14 @@ $(() => {
   };
 
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+  // The review opens at light, in the rag_scheme this dashboard is in now.
   cd.reviewUrl = (kataId, light) => {
-    const diff = cd.detailed.isChecked() ? '&diff=detailed' : '';
-    return `/review/show/${kataId}?now_index=${light.index}${diff}`;
+    const params = new URLSearchParams({ now_index: light.index });
+    if (cd.detailed.isChecked()) {
+      params.set('diff', 'detailed');
+    }
+    params.set('rag_scheme', cdRagScheme.name());
+    return `/review/show/${kataId}?${params}`;
   };
 
   // - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -265,27 +270,27 @@ $(() => {
     const icon = correct ? 'tick' : 'cross';
     return $('<img>', {
       class: `${icon} ${light.predicted}`,
-        src: `/images/traffic-light/circle-${icon}.png`
+        ...cdRagScheme.attrs(`circle-${icon}`)
     });
   };
 
   const $revertImage = (colour) => {
     return $('<img>', {
       class: `diff-traffic-light revert ${colour}`,
-        src: '/images/traffic-light/circle-revert.png'
+        ...cdRagScheme.attrs('circle-revert')
     });
   };
 
   const $checkoutImage = (colour) => {
     return $('<img>', {
       class: `diff-traffic-light checkout ${colour}`,
-        src: '/images/traffic-light/circle-checkout.png'
+        ...cdRagScheme.attrs('circle-checkout')
     });
   };
 
   const $ragImage = (colour) => {
     return $('<img>', {
-        src: `/images/traffic-light/${colour}.png`,
+        ...cdRagScheme.attrs(colour),
       class: 'diff-traffic-light',
         alt: `${colour} traffic-light`
     });
@@ -296,7 +301,7 @@ $(() => {
   const $fileEventImage = (light) => {
     const icon = cd.lib.isTestFile(light.filename) ? 'file_test' : 'file_code';
     return $('<img>', {
-        src: `/images/traffic-light/${icon}.png`,
+        ...cdRagScheme.attrs(icon),
       class: 'diff-traffic-light',
         alt: `${light.colour} traffic-light`
     });

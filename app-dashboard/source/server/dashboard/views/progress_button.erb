@@ -58,7 +58,7 @@ $(() => {
     return '' +
       `<tr class='${parity} avatar'>` +
         "<td class='progress'>" +
-          `<img src='/images/traffic-light/${kata.colour}.png'` +
+          `<img ${cdRagScheme.attrsHtml(kata.colour)}` +
               " class='progress-traffic-light'" +
               ` alt='${kata.colour} traffic-light'` +
               " width='20'" +

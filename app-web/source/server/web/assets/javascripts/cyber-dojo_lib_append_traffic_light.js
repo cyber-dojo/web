@@ -39,7 +39,7 @@ var cyberDojo = ((cd, $) => {
   const $lightMarker = (light) => {
     const name = cd.lib.isLight(light) ? light.colour : fileEventIcon(light);
     return $('<img>', {
-      src: `/images/traffic-light/marker_${name}.png`,
+      ...cdRagScheme.attrs(`marker_${name}`),
       alt: 'current light marker',
        id: 'traffic-light-marker'
     });
@@ -58,7 +58,7 @@ var cyberDojo = ((cd, $) => {
   const $ragImage = (light) => {
     return $('<img>', {
       class: 'diff-traffic-light',
-        src: `/images/traffic-light/${light.colour}.png`,
+        ...cdRagScheme.attrs(light.colour),
         alt: `${light.colour} traffic-light`,
       'data-colour': light.colour, // Revert needs colour+index
       'data-index': light.index
@@ -78,7 +78,7 @@ var cyberDojo = ((cd, $) => {
     const icon = fileEventIcon(event);
     return $('<img>', {
       class: 'diff-traffic-light',
-        src: `/images/traffic-light/${icon}.png`,
+        ...cdRagScheme.attrs(icon),
         alt: icon,
       'data-colour': event.colour,
       'data-index': event.index
@@ -111,7 +111,7 @@ var cyberDojo = ((cd, $) => {
     const icon = correct ? 'tick' : `cross-${light.predicted}`;
     return $('<img>', {
       class: `${icon} ${light.predicted}`,
-        src: `/images/traffic-light/circle-${icon}.png`
+        ...cdRagScheme.attrs(`circle-${icon}`)
     });
   };
 
@@ -119,7 +119,7 @@ var cyberDojo = ((cd, $) => {
   const $revertImage = (light) => {
     return $('<img>', {
       class: `diff-traffic-light revert ${light.colour}`,
-        src: '/images/traffic-light/circle-revert.png'
+        ...cdRagScheme.attrs('circle-revert')
     });
   };
 
@@ -127,7 +127,7 @@ var cyberDojo = ((cd, $) => {
   const $checkoutImage = (light) => {
     return $('<img>', {
       class:`diff-traffic-light checkout ${light.colour}`,
-        src:'/images/traffic-light/circle-checkout.png'
+        ...cdRagScheme.attrs('circle-checkout')
     });
   };
 

@@ -4,11 +4,15 @@
 
 @use "sass:color";
 
+// Every panel in the controls row is this tall, borders included, and
+// aligned at its top, whatever it holds, so the row is level.
+$panel-height: 30px;
 
 #age-panel,
 #auto-refresh-panel,
 #minute-columns-panel,
-#detailed-panel
+#detailed-panel,
+#rag-scheme-panel
 {
   @include edged-panel.edged-panel();
   @include fonts.plaintext-font();
@@ -18,6 +22,9 @@
       margin: { bottom:0px; left:0px; right:7px; }
      padding: { left:7px; top:2px; bottom:5px; }
      display: inline-block;
+      height: $panel-height;
+  box-sizing: border-box;
+  vertical-align: top;
 }
 
 #age-panel

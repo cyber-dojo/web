@@ -49,9 +49,9 @@ dialog { @include fonts.non-code-font(); }
     font-size:41px;
     width:220px;
     padding-left:10px;
-    background:colour.$green-traffic-light-png;
+    background:colour.rag-master(colour.$rag-default-scheme, green);
     color:colour.$darker-color;
-    &.invalid { color:colour.$red-traffic-light-png; }
+    &.invalid { color:colour.rag-master(colour.$rag-default-scheme, red); }
   }
   .wait-spinner
   {

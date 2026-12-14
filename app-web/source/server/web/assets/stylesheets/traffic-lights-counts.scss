@@ -48,9 +48,9 @@
     &.actual
     {
       // Same colour as the traffic-light image beside each count.
-      &.red     { background: colors.$red-traffic-light-png  ; }
-      &.amber   { background: colors.$amber-traffic-light-png; }
-      &.green   { background: colors.$green-traffic-light-png; }
+      &.red     { background: var(--rag-red);   }
+      &.amber   { background: var(--rag-amber); }
+      &.green   { background: var(--rag-green); }
     }
   }
   img

@@ -50,7 +50,17 @@ class ClientTestBase < TestBase
   # A kata whose hiker.sh is edited (event 1) and then tested (event 2), so
   # review has a changed file to select and an output to show.
   def kata_with_one_test_run
-    id = saver.kata_create(starter_manifest)
+    with_one_test_run(saver.kata_create(starter_manifest))
+  end
+
+  # A kata in a new group, with one test run as in kata_with_one_test_run.
+  # Being in a group gives its page a dashboard button.
+  def group_kata_with_one_test_run
+    with_one_test_run(saver.group_join(saver.group_create(starter_manifest)))
+  end
+
+  # Returns id once its hiker.sh is edited (event 1) and then tested (event 2).
+  def with_one_test_run(id)
     files = saver.kata_event(id, 0)['files']
     files['hiker.sh']['content'] = files['hiker.sh']['content'].sub('6 * 9', '6 * 7')
     kata_ran_tests(id, files, content('out'), content('err'), 0,

@@ -165,12 +165,12 @@
   --diff-text: black;
   --diff-number: #{color.adjust(colors.$darker-color, $lightness: 30%, $space: hsl)};
   --diff-changed-number: var(--diff-number);
-  --diff-added-number-background: #{light-shade(colors.$green-traffic-light-png, 90%)};
-  --diff-deleted-number-background: #{light-shade(colors.$red-traffic-light-png, 90%)};
-  --diff-added-background: #{light-shade(colors.$green-traffic-light-png, 93%)};
-  --diff-deleted-background: #{light-shade(colors.$red-traffic-light-png, 93%)};
-  --diff-added-edge: #{light-shade(colors.$green-traffic-light-png, 80%)};
-  --diff-deleted-edge: #{light-shade(colors.$red-traffic-light-png, 80%)};
+  --diff-added-number-background: #{light-shade(colors.$diff-green, 90%)};
+  --diff-deleted-number-background: #{light-shade(colors.$diff-red, 90%)};
+  --diff-added-background: #{light-shade(colors.$diff-green, 93%)};
+  --diff-deleted-background: #{light-shade(colors.$diff-red, 93%)};
+  --diff-added-edge: #{light-shade(colors.$diff-green, 80%)};
+  --diff-deleted-edge: #{light-shade(colors.$diff-red, 80%)};
   --diff-hover-edge: #{color.adjust($sheet, $lightness: -40%, $space: hsl)};
 }
 
@@ -182,10 +182,10 @@
   --diff-text: #DDDDDD; // The dark CodeMirror theme's text colour.
   --diff-number: #8A8A8A;
   --diff-changed-number: #{hsl(0, 0%, 76%)};
-  --diff-added-number-background: #{dark-shade(colors.$green-traffic-light-png, 0.45)};
-  --diff-deleted-number-background: #{dark-shade(colors.$red-traffic-light-png, 0.45)};
-  --diff-added-background: #{dark-shade(colors.$green-traffic-light-png, 0.24)};
-  --diff-deleted-background: #{dark-shade(colors.$red-traffic-light-png, 0.24)};
+  --diff-added-number-background: #{dark-shade(colors.$diff-green, 0.45)};
+  --diff-deleted-number-background: #{dark-shade(colors.$diff-red, 0.45)};
+  --diff-added-background: #{dark-shade(colors.$diff-green, 0.24)};
+  --diff-deleted-background: #{dark-shade(colors.$diff-red, 0.24)};
   --diff-added-edge: var(--diff-added-number-background);
   --diff-deleted-edge: var(--diff-deleted-number-background);
   --diff-hover-edge: #{color.adjust($sheet, $lightness: 40%, $space: hsl)};

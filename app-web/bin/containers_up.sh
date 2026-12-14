@@ -19,10 +19,12 @@ server_containers_up()
 # Brings up what the browser tests drive: the shared services, the selenium grid
 # running Firefox, and nginx. The browser loads the app through nginx the way
 # production does (browser -> nginx -> {web, saver}), so a browser-side fetch of
-# /saver/... is proxied to saver - web itself has no /saver route.
+# /saver/... is proxied to saver - web itself has no /saver route. The dashboard
+# is up too, so a test can follow a kata's dashboard link to this commit's
+# dashboard.
 client_containers_up()
 {
-  containers_up "${SHARED_SERVICES[@]}" selenium nginx \
+  containers_up "${SHARED_SERVICES[@]}" selenium nginx dashboard \
     --file "$(repo_root)/docker-compose-nginx.yml" \
     --file "$(repo_root)/docker-compose-selenium.yml"
 }

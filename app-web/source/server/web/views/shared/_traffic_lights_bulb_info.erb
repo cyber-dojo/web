@@ -4,7 +4,7 @@ Each test run creates a new traffic-light:
     <td>&nbsp;&nbsp;&nbsp;</td>
     <td class="colour-name"><span class="red">red</span></td>
     <td>
-      <img src='/images/traffic-light/red.png'
+      <img <%= traffic_light_attrs('red') %>
            alt='red traffic-light'
            class='traffic-light'
            style="vertical-align:middle" />
@@ -15,7 +15,7 @@ Each test run creates a new traffic-light:
     <td>&nbsp;&nbsp;&nbsp;</td>
     <td class="colour-name"><span class="amber">amber</span></td>
     <td>
-      <img src='/images/traffic-light/amber.png'
+      <img <%= traffic_light_attrs('amber') %>
            alt='amber traffic-light'
            class='traffic-light'
            style="vertical-align:middle" />
@@ -26,7 +26,7 @@ Each test run creates a new traffic-light:
     <td>&nbsp;&nbsp;&nbsp;</td>
     <td class="colour-name"><span class="green">green</span></td>
     <td>
-      <img src='/images/traffic-light/green.png'
+      <img <%= traffic_light_attrs('green') %>
            alt='green traffic-light'
            class='traffic-light'
            style="vertical-align:middle" />

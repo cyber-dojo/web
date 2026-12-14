@@ -3,6 +3,7 @@ require 'digest'
 require 'json'
 require 'rack/protection'
 require_relative '../after_response'
+require_relative '../rag_scheme'
 
 module Web
   # What every mounted app needs: its collaborators, the csrf and laptop-id
@@ -123,6 +124,13 @@ module Web
     # the review partials render from the review page and from the kata edit
     # page's review mode, so whichever app serves them must supply these.
     helpers do
+      # Returns the src and data-rag-image attributes of the traffic-light
+      # image called name, in the page's rag_scheme directory. data-rag-image
+      # lets cdRagScheme.set switch the image to another rag_scheme in place.
+      def traffic_light_attrs(name)
+        %(src="#{RagScheme.image_src(@rag_scheme, name)}" data-rag-image="#{name}")
+      end
+
       def partial(name)
         parts = name.split('/')
         parts[-1] = "_#{parts[-1]}"
