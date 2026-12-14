@@ -5,6 +5,13 @@
     <%= partial('shared/dialog_close_x') %>
     <span class="dialog-title">traffic-lights</span>
   </header>
+  <div class="info avatar-info" style="display:none;">
+    <img class="your-avatar" src="" alt=""/>
+    <div>
+      <div class="avatar-is">You are the <span class="avatar-name"></span></div>
+      <div class="avatar-remember">remember your avatar to rejoin later</div>
+    </div>
+  </div>
   <div class="info">
     <%= partial('shared/traffic_lights_bulb_info') %>
   </div>
@@ -24,6 +31,23 @@
   cd.trafficLightsButton = () => $(button);
   $(dialog).on('close', () => { if (cd.kata && cd.kata.editor) cd.kata.editor.refocus(); });
   $('.dialog-close', dialog).click(() => dialog.close());
-  $(button).click(() => cd.showPanelDialog(button, dialog));
+  // Only a kata in a group has a group_index, the index of its avatar, and
+  // only then does the dialog open with the avatar's image and name, so a
+  // learner entering a group knows which avatar is theirs, and list what a
+  // traffic-light click can do with other avatars' work.
+  const showAvatar = () => {
+    const avatarIndex = cd.kata.manifest().group_index;
+    if (avatarIndex != undefined) {
+      const avatarName = cd.lib.avatarName(avatarIndex);
+      $('.your-avatar', dialog).attr({ src: `/images/avatars/${avatarIndex}.jpg`, alt: avatarName });
+      $('.avatar-name', dialog).text(avatarName);
+      $('.avatar-info', dialog).css('display', 'flex');
+      $('.group-only', dialog).show();
+    }
+  };
+  $(button).click(() => {
+    showAvatar();
+    cd.showPanelDialog(button, dialog);
+  });
 })();
 </script>

@@ -213,6 +213,15 @@ body.panel-dialog-open #more-scrim { display: block; }
   .traffic-light-rows td { padding-top: 2px; padding-bottom: 2px; }
   .traffic-light-rows .colour-name { text-align: right; padding-right: 0.4em; }
   .traffic-light-rows td:last-child { padding-left: 0.25em; }
+
+  // In a group, the learner's avatar heads the dialog, its image on the left
+  // and its name the largest text there, so it is the first thing they see
+  // on entering.
+  .avatar-info { align-items: center; gap: 0.8em; }
+  .avatar-is { font-size: 22px; }
+  .avatar-is .avatar-name { font-weight: bold; }
+  img.your-avatar { width: 60px; height: 60px; border-radius: 4px; }
+  .avatar-remember { margin-top: 0.3em; font-size: 90%; }
 }
 
 // Each fact's title is a muted, smaller label, right-aligned so it ends next
