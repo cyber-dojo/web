@@ -19,6 +19,13 @@
     <input type="radio" id="light" name="theme" value="light">
     <label for="light">light</label><br/>
   </div>
+  <div class="info">
+    <div class="info-title">traffic-lights</div>
+    <% Web::RagScheme::NAMES.each do |scheme| %>
+      <input type="radio" id="rag-scheme-<%= scheme %>" name="rag_scheme" value="<%= scheme %>">
+      <label for="rag-scheme-<%= scheme %>"><% %w[red amber green].each do |colour| %><img class="rag-scheme-sample" src="<%= Web::RagScheme.image_src(scheme, colour) %>"><% end %></label><br/>
+    <% end %>
+  </div>
 </dialog>
 
 <script>
@@ -40,8 +47,7 @@
         return getOption(name);
       }
       else {
-        setOption(name, value);
-        cd.codeMirror.resetTheme();
+        setOption(name, value, () => cd.codeMirror.resetTheme());
       }
     },
     theme:(value) => {
@@ -50,10 +56,20 @@
         return getOption(name);
       }
       else {
-        setOption(name, value);
-        cd.codeMirror.resetTheme();
-        cd.kata.tabs.theme(value);
-        cd.review.tabs.theme(value);
+        setOption(name, value, () => {
+          cd.codeMirror.resetTheme();
+          cd.kata.tabs.theme(value);
+          cd.review.tabs.theme(value);
+        });
+      }
+    },
+    rag_scheme:(value) => {
+      const name = 'rag_scheme';
+      if (value === undefined) {
+        return getOption(name);
+      }
+      else {
+        setOption(name, value, () => cdRagScheme.set(value));
       }
     },
     predict:(value) => {
@@ -62,7 +78,7 @@
         return getOption(name);
       }
       else {
-        setOption(name, value);
+        setOption(name, value, () => {});
       }
     },
     revert:(colour, value) => {
@@ -71,19 +87,22 @@
         return getOption(name);
       }
       else {
-        setOption(name, value);
+        setOption(name, value, () => {});
       }
     }
   };
 
   //- - - - - - - - - - - - - - - - - - - - - - - - -
 
-  const cache = <%= @manifest.slice('colour', 'theme', 'predict', 'revert_red', 'revert_amber', 'revert_green').to_json %>;
+  const cache = <%= @manifest.slice('colour', 'theme', 'rag_scheme', 'predict', 'revert_red', 'revert_amber', 'revert_green').to_json %>;
 
   const getOption = (name) => cache[name];
 
-  const setOption = (name, value) => {
-    cache[name] = value;
+  // Saves the option, and only once the server has saved it does the page
+  // take it on: the cache and then onSaved. A refused save leaves the page and
+  // the dialog on the saved value and says so, so the page never shows a value
+  // a reload would lose.
+  const setOption = (name, value, onSaved) => {
     fetch('/kata/option_set', {
       method: 'POST',
       headers: {
@@ -92,6 +111,15 @@
         'X-Requested-With': 'XMLHttpRequest'
       },
       body: new URLSearchParams({ id: cd.kata.id, name: name, value: value })
+    }).then((response) => {
+      if (response.ok) {
+        cache[name] = value;
+        onSaved();
+      }
+      else {
+        $(`input[type=radio][name=${name}][value=${cache[name]}]`, dialog).prop('checked', true);
+        cd.dialogError(`${name} not saved (${response.status}), please try again later`);
+      }
     });
   };
 
@@ -110,7 +138,9 @@
   //- - - - - - - - - - - - - - - - - - - - - - - - -
 
   const openSettingsDialog = () => {
-    ['colour', 'theme'].forEach((name) => {
+    // Each radio group in the dialog is named after the option it sets.
+    const names = new Set($('input[type=radio]', dialog).map((_, input) => input.name).get());
+    names.forEach((name) => {
       const css = `input[type=radio][name=${name}]`;
       const cssValue = css + `[value=${cd.settings[name]()}]`;
       $(css, dialog).off('change').on('change', function() { cd.settings[name](this.value); });

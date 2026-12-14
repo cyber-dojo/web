@@ -183,3 +183,47 @@ strip_known_warning()
   fi
   echo "${STRIPPED}"
 }
+
+browser_up()
+{
+  # What the browser tests need besides the dashboard container they run in:
+  # nginx, which the browser loads the dashboard through, and selenium, the
+  # browser. --no-deps keeps nginx's demo-only dependencies (web, creator,
+  # differ) out; the dashboard and saver are already up. The nginx image
+  # defines no HEALTHCHECK, so --wait waits only until it is running.
+  #
+  # The tests reach nginx over the compose network; this host port only
+  # satisfies the nginx ports mapping. It differs from web's (9080) and
+  # creator's (9081) test runs so all three can run at once.
+  export CYBER_DOJO_NGINX_HOST_PORT="${CYBER_DOJO_NGINX_HOST_PORT:-9082}"
+  local -r dir="$(repo_root)"
+  docker compose \
+    --file "${dir}/docker-compose.yml" \
+    --file "${dir}/docker-compose-nginx.yml" \
+    --file "${dir}/docker-compose-selenium.yml" \
+    up --detach --wait --no-deps nginx selenium
+  exit_non_zero_unless_selenium_grid_ready
+}
+
+exit_non_zero_unless_selenium_grid_ready()
+{
+  # A healthy selenium container is not the same as a listening grid: the java
+  # process binds 4444 a second or two after the container reports healthy, and
+  # a test starting in that window dies with ECONNREFUSED. Ask the grid itself,
+  # from the container the tests run in, so this proves the exact path they use.
+  local -r cid="$(service_container dashboard)"
+  local -r MAX_TRIES=100
+  printf "Waiting until the selenium grid answers"
+  for _ in $(seq ${MAX_TRIES})
+  do
+    if docker exec "${cid}" wget --quiet --output-document=- \
+         http://selenium:4444/status >/dev/null 2>&1; then
+      echo; echo "selenium grid is ready."
+      return
+    fi
+    printf .
+    sleep 0.1
+  done
+  echo; echo "selenium grid did not answer after ${MAX_TRIES} tries."
+  exit_non_zero
+}

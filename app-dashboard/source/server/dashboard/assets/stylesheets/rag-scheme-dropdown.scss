@@ -1,0 +1,58 @@
+@use "lib/colour";
+
+@use "sass:color";
+
+// The panel's own look comes from panels.scss, alongside its siblings.
+// The list opens below the button, over the page, one row per rag_scheme.
+#rag-scheme-panel
+{
+  position: relative;
+  // Centres the bulbs in the panel's shared height, rather than the shared
+  // padding, which suits the text and checkboxes of the other panels.
+  display: inline-flex;
+  align-items: center;
+  padding: { top:0px; bottom:0px; }
+
+  // Each traffic-light image is a whole traffic-light; rounding crops it to
+  // its lit bulb, as the dashboard's own traffic-lights are.
+  img.rag-scheme-sample
+  {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    vertical-align: middle;
+  }
+
+  #rag-scheme-button
+  {
+    display: flex;
+    align-items: center;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .rag-scheme-caret { margin-left: 3px; }
+
+  #rag-scheme-list
+  {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    z-index: 10;
+    background: color.adjust(colour.$darker-color, $lightness: 8%, $space: hsl);
+    padding: 3px;
+  }
+
+  .rag-scheme-row
+  {
+    padding: 3px 6px;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid transparent;
+    &.selected { border-color: White; }
+    &:hover { background: color.adjust(colour.$darker-color, $lightness: 16%, $space: hsl); }
+  }
+}

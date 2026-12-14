@@ -1,4 +1,5 @@
 @use "sass:color";
+@use "sass:map";
 
 // The two colours every app's pages are built from.
 $darker-color: color.adjust(#666, $lightness: -25%, $space: hsl);
@@ -13,27 +14,53 @@ $red:   color.adjust(#F00, $lightness: $fadePercent, $space: hsl);
 $amber: color.adjust(#FF0, $lightness: $fadePercent, $space: hsl);
 $green: color.adjust(#0F0, $lightness: $fadePercent, $space: hsl);
 
-// The master traffic-light colours, baked into the nginx repo's
-// images/traffic-light/*.png. Text coloured by a light's colour (eg the
-// dashboard's light count and tool-tips) takes these hues, lightened a little
-// and desaturated so it reads as text rather than glaring like the light itself.
-$red-traffic-light-png:   #F04422;
-$amber-traffic-light-png: #F8D000;
-$green-traffic-light-png: #20F0B0;
+// Each rag_scheme's master traffic-light colours, baked into the nginx repo's
+// images/traffic-light/<scheme>/*.png. A page names its scheme in its
+// <html data-rag-scheme> attribute.
+// 2020 is more luminous, its red and green matching other tools.
+// 2026 is more muted, its amber and green distinct for colour-blind users.
+$rag-schemes: (
+  "2020": (red: #FA1100, amber: #ECFB08, green: #40FF00),
+  "2026": (red: #F04422, amber: #F8D000, green: #20F0B0),
+);
 
-@function traffic-light-text($png-colour) {
-  @return color.adjust($png-colour, $lightness: 7%, $saturation: -30%, $space: hsl);
+// The scheme of a page that shows no traffic-lights of its own.
+$rag-default-scheme: "2020";
+
+// Returns the master colour (red, amber or green) of scheme.
+@function rag-master($scheme, $colour) {
+  @return map.get($rag-schemes, $scheme, $colour);
 }
 
-.red   { color: traffic-light-text($red-traffic-light-png); }
-.amber { color: traffic-light-text($amber-traffic-light-png); }
-.green { color: traffic-light-text($green-traffic-light-png); }
+// Text coloured by a light's colour takes its master hue, lightened a little
+// and desaturated so it reads as text rather than glaring like the light itself.
+@function traffic-light-text($master) {
+  @return color.adjust($master, $lightness: 7%, $saturation: -30%, $space: hsl);
+}
+
+// Each scheme's colours as custom properties of the <html> naming it:
+// --rag-red is the master red, --rag-red-text its text colour, and so on.
+@each $scheme, $masters in $rag-schemes {
+  html[data-rag-scheme="#{$scheme}"] {
+    @each $colour, $master in $masters {
+      --rag-#{$colour}: #{$master};
+      --rag-#{$colour}-text: #{traffic-light-text($master)};
+    }
+  }
+}
+
+.red   { color: var(--rag-red-text); }
+.amber { color: var(--rag-amber-text); }
+.green { color: var(--rag-green-text); }
 
 $blue:  #00F;
 
-// The backgrounds of a diff's added/deleted/same line-count cells, in the
-// traffic lights' hues, which colour-blind people tell apart more easily
-// than pure green and red.
-$diff-added-count-color: color.change($green-traffic-light-png, $lightness: 85%, $space: hsl);
-$diff-deleted-count-color: color.change($red-traffic-light-png, $lightness: 85%, $space: hsl);
+// A diff's own red and green, independent of the rag_scheme, which
+// colour-blind people tell apart more easily than pure green and red.
+$diff-red:   #F04422;
+$diff-green: #20F0B0;
+
+// The backgrounds of a diff's added/deleted/same line-count cells.
+$diff-added-count-color: color.change($diff-green, $lightness: 85%, $space: hsl);
+$diff-deleted-count-color: color.change($diff-red, $lightness: 85%, $space: hsl);
 $diff-same-count-color: Gray;

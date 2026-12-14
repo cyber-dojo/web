@@ -89,6 +89,9 @@ dashboard_image:
 dashboard_test_server:
 	@${PWD}/app-dashboard/bin/run_tests.sh server
 
+dashboard_test_client:
+	@${PWD}/app-dashboard/bin/run_tests.sh client
+
 dashboard_coverage_server:
 	@${PWD}/app-dashboard/bin/check_coverage.sh server
 

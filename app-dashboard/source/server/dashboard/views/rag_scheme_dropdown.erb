@@ -1,0 +1,48 @@
+<%# The button shows the page's rag_scheme as its red, amber and green bulbs.
+    Its bulbs carry data-rag-image, so cdRagScheme.set switches them too.
+    Each row of the list shows one rag_scheme's bulbs, the page's marked. %>
+<div id="rag-scheme-panel">
+  <button type="button" id="rag-scheme-button">
+    <% %w[red amber green].each do |colour| %><img class="rag-scheme-sample" src="<%= DashboardApp::RagScheme.image_src(@rag_scheme, colour) %>" data-rag-image="<%= colour %>"><% end %>
+    <span class="rag-scheme-caret">&#9662;</span>
+  </button>
+  <div id="rag-scheme-list" style="display:none">
+    <% DashboardApp::RagScheme::NAMES.each do |scheme| %>
+      <div class="rag-scheme-row<%= ' selected' if scheme == @rag_scheme %>" data-rag-scheme="<%= scheme %>">
+        <% %w[red amber green].each do |colour| %><img class="rag-scheme-sample" src="<%= DashboardApp::RagScheme.image_src(scheme, colour) %>"><% end %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+'use strict';
+$(() => {
+
+  const $list = $('#rag-scheme-list');
+  const $rows = $('.rag-scheme-row', $list);
+  const oneYear = 60 * 60 * 24 * 365;
+
+  $('#rag-scheme-button').click(() => $list.toggle());
+
+  // Choosing a row keeps its rag_scheme in the browser's rag_scheme cookie,
+  // which a dashboard with no rag_scheme param opens in, and in this page's
+  // rag_scheme param, which a reload opens in. It then switches this page to
+  // it and redraws, so the pies take its colours too.
+  $rows.click(function() {
+    const scheme = this.dataset.ragScheme;
+    document.cookie = `rag_scheme=${scheme}; path=/; max-age=${oneYear}`;
+    const url = new URL(window.location.href);
+    url.searchParams.set('rag_scheme', scheme);
+    history.replaceState(history.state, '', url);
+    cdRagScheme.set(scheme);
+    $rows.removeClass('selected');
+    $(this).addClass('selected');
+    $list.hide();
+    cd.refresh();
+  });
+
+  cd.createTip($('#rag-scheme-panel'), 'Traffic-light colours');
+
+});
+</script>

@@ -12,10 +12,12 @@ show_help()
     local -r MY_NAME=$(basename "${BASH_SOURCE[0]}")
     cat <<- EOF
 
-    Use: ${MY_NAME} server [ID...]
+    Use: ${MY_NAME} server|client [ID...]
 
     Options:
-      server  - run tests inside the server container
+      server  - run the Rack tests inside the server container
+      client  - run the browser tests inside the server container,
+                driving Firefox through nginx
       ID...   - run tests matching these identifiers only
 
     Example:
@@ -35,17 +37,17 @@ check_args()
       show_help
       exit 0
       ;;
-    'server')
+    'server' | 'client')
       export USER="${CYBER_DOJO_DASHBOARD_SERVER_USER}"
       ;;
     '')
       show_help
-      stderr "no argument - must be 'server'"
+      stderr "no argument - must be 'server' or 'client'"
       exit_non_zero
       ;;
     *)
       show_help
-      stderr "first argument is '${1:-}' - must be 'server'"
+      stderr "first argument is '${1:-}' - must be 'server' or 'client'"
       exit_non_zero
   esac
 }
@@ -54,7 +56,7 @@ run_tests()
 {
   check_args "$@"
 
-  local -r TYPE="${1}"           # server
+  local -r TYPE="${1}"           # server|client
   local -r TEST_LOG=test.log
   local -r CONTAINER_COVERAGE_DIR="/tmp/reports"
   local -r HOST_REPORTS_DIR="${ROOT_DIR}/reports/${TYPE}"
@@ -66,6 +68,9 @@ run_tests()
   export CONTAINER_NAME="$(service_container "${SERVICE}")"
   echo_warnings "${SERVICE}"
   copy_in_saver_test_data
+  if [ "${TYPE}" == 'client' ]; then
+    browser_up
+  fi
 
   echo '=================================='
   echo "Running ${TYPE} tests"

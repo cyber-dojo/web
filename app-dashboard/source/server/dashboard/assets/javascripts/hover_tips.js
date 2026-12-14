@@ -258,7 +258,7 @@
     const trLight = (colour, count) => {
       return tr(td('<img' +
                    " class='traffic-light-diff-tip-traffic-light-image'" +
-                   ` src='/images/traffic-light/${colour}.png'>`) +
+                   ` ${cdRagScheme.attrsHtml(colour)}>`) +
                 td(`<div class='traffic-light-diff-tip-tag ${colour}'>` +
                    count +
                    '</div>'));

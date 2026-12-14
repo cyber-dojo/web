@@ -33,12 +33,15 @@ $(() => {
     $('.dialog-close', dialog).click(() => dialog.close());
     // A kata whose group belongs to a cluster carries the cluster_id; open
     // the dashboard on the cluster so it shows one tab per group, passing
-    // group_id so it opens focused on this kata's group.
+    // group_id so it opens focused on this kata's group. Either way the
+    // dashboard opens in the rag_scheme this page is in now.
     $('.open-dashboard', dialog).click(() => {
-      const url = clusterId === undefined
-        ? `/dashboard/show/${groupId}`
-        : `/dashboard/show/${clusterId}?group_id=${groupId}`;
-      window.open(url);
+      const params = new URLSearchParams();
+      if (clusterId !== undefined) {
+        params.set('group_id', groupId);
+      }
+      params.set('rag_scheme', cdRagScheme.name());
+      window.open(`/dashboard/show/${clusterId ?? groupId}?${params}`);
     });
     $button.click(() => cd.showPanelDialog($button[0], dialog));
   }

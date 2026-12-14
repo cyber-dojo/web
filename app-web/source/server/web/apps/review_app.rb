@@ -17,6 +17,7 @@ module Web
       @runtime_env = ENV
       @id = params[:id]
       @manifest = saver.kata_manifest(@id)
+      @rag_scheme = RagScheme.from_browser(params, request.cookies)
       @title = "review:#{@id}"
       erb :'review/show'
     end

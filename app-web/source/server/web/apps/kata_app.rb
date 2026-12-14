@@ -17,6 +17,7 @@ module Web
       @runtime_env = ENV
       @id = @title = params[:id]
       @manifest = saver.kata_manifest(@id)
+      @rag_scheme = @manifest.fetch('rag_scheme')
       @events = saver.kata_events(@id)
       last = saver.kata_event(@id, -1)
       @files = last['files']

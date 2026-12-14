@@ -18,19 +18,19 @@ button.predict
   // Same colours as the traffic-light images.
   &.red
   {
-    background: colors.$red-traffic-light-png;
-    border-color: colors.$red-traffic-light-png;
+    background: var(--rag-red);
+    border-color: var(--rag-red);
     color: color.adjust(Black,$lightness: 10%, $space: hsl);
   }
   &.amber
   {
-    background: colors.$amber-traffic-light-png;
-    border-color: colors.$amber-traffic-light-png;
+    background: var(--rag-amber);
+    border-color: var(--rag-amber);
   }
   &.green
   {
-    background: colors.$green-traffic-light-png;
-    border-color: colors.$green-traffic-light-png;
+    background: var(--rag-green);
+    border-color: var(--rag-green);
   }
 
   &.red, &.amber, &.green

@@ -29,9 +29,10 @@
         data: {
           datasets: [{
             data: [redCount, amberCount, greenCount, timedOutCount],
-            // Red/amber/green match the master colours in the nginx repo's
-            // images/traffic-light/*.png, so the pie agrees with the lights.
-            backgroundColor: ['#F04422', '#F8D000', '#20F0B0', 'darkGray'],
+            // Red/amber/green are the page's rag_scheme's masters, which match
+            // its images/traffic-light/<scheme>/*.png, so the pie agrees with
+            // the lights.
+            backgroundColor: [...cdRagScheme.colours(), 'darkGray'],
             borderWidth: 0
           }]
         },
