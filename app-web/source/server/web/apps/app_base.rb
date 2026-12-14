@@ -3,7 +3,7 @@ require 'digest'
 require 'json'
 require 'rack/protection'
 require_relative '../after_response'
-require_relative '../rag_scheme'
+require_relative '../view_helpers'
 
 module Web
   # What every mounted app needs: its collaborators, the csrf and laptop-id
@@ -120,33 +120,8 @@ module Web
       Thread.current[:stdout_stream] || $stdout
     end
 
-    # View helpers, here rather than in one app, because the views are shared:
-    # the review partials render from the review page and from the kata edit
-    # page's review mode, so whichever app serves them must supply these.
-    helpers do
-      # Returns the src and data-rag-image attributes of the traffic-light
-      # image called name, in the page's rag_scheme directory. data-rag-image
-      # lets cdRagScheme.set switch the image to another rag_scheme in place.
-      def traffic_light_attrs(name)
-        %(src="#{RagScheme.image_src(@rag_scheme, name)}" data-rag-image="#{name}")
-      end
-
-      def partial(name)
-        parts = name.split('/')
-        parts[-1] = "_#{parts[-1]}"
-        erb :"#{parts.join('/')}", layout: false
-      end
-
-      def j(str)
-        str.to_s
-           .gsub('\\') { '\\\\' }
-           .gsub("\r\n") { '\\n' }
-           .gsub("\n") { '\\n' }
-           .gsub("\r") { '\\n' }
-           .gsub('"') { '\\"' }
-           .gsub("'") { "\\'" }
-      end
-    end
+    # Here rather than in one app, because the views are shared.
+    helpers ViewHelpers
 
     # Every app answers an unmatched path the same way, because rack sends
     # each unmatched path to whichever app owns its prefix: /kata/nonsense
