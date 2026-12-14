@@ -27,11 +27,6 @@ echo_env_vars()
   local -r AWS_REGION=eu-central-1
   echo CYBER_DOJO_WEB_IMAGE="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/web"
 
-  # The dashboard is built from this repo too, so web's browser tests,
-  # which reach it through nginx, run this commit's dashboard.
-  echo CYBER_DOJO_DASHBOARD_IMAGE="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/dashboard"
-  echo CYBER_DOJO_DASHBOARD_TAG="$(image_tag)"
-
   # Here you can add SHA/TAG env-vars for any service whose
   # local repos you have edited, have new git commits in,
   # and have built new images from. Their build scripts

@@ -1,18 +1,22 @@
-require_relative 'client_test_base'
+require_relative 'browser_test_base'
 
-# A dashboard, served by the dashboard app through the same nginx, shows
-# every traffic-light image in its rag_scheme, including those its
-# JavaScript builds on each refresh.
-class RagSchemeDashboardTest < ClientTestBase
+# A dashboard shows every traffic-light image in its rag_scheme, including
+# those its JavaScript builds on each refresh, and offers a dropdown to
+# switch rag_scheme.
+class RagSchemeBrowserTest < BrowserTestBase
+
+  # Group LyQpFr is a standalone group in the copied-in saver test data.
+  # Its katas are rUqcey (index 26) and 38w9NC (index 27), so rows sorted
+  # by name put rUqcey's lights first.
+  GROUP_ID = 'LyQpFr'
+  FIRST_ROW_KATA_ID = 'rUqcey'
 
   test 'Rg5dA1', %w(
   | every traffic-light image a dashboard's JavaScript builds is in the
   | dashboard's rag_scheme directory
   ) do
-    id = group_kata_with_one_test_run
-    gid = saver.kata_manifest(id)['group_id']
     %w[2020 2026].each do |scheme|
-      visit "/dashboard/show/#{gid}?rag_scheme=#{scheme}"
+      visit "/dashboard/show/#{GROUP_ID}?rag_scheme=#{scheme}"
       assert_selector('img.diff-traffic-light', wait: 10)
       srcs = traffic_light_srcs
       refute_empty srcs, scheme
@@ -23,14 +27,12 @@ class RagSchemeDashboardTest < ClientTestBase
   test 'Rg5dA2', %w(
   | a dashboard's pie charts are in the red, amber and green of its rag_scheme
   ) do
-    id = group_kata_with_one_test_run
-    gid = saver.kata_manifest(id)['group_id']
     masters = {
       '2020' => %w[#FA1100 #ECFB08 #40FF00],
       '2026' => %w[#F04422 #F8D000 #20F0B0]
     }
     masters.each do |scheme, expected|
-      visit "/dashboard/show/#{gid}?rag_scheme=#{scheme}"
+      visit "/dashboard/show/#{GROUP_ID}?rag_scheme=#{scheme}"
       assert_selector('canvas.pie', wait: 10)
       colours = evaluate_script(<<~JS)
         Chart.getChart(document.querySelector('canvas.pie'))
@@ -44,9 +46,7 @@ class RagSchemeDashboardTest < ClientTestBase
   | a dashboard's rag_scheme dropdown shows its rag_scheme's red, amber
   | and green bulbs, and opens a row of bulbs per rag_scheme, its own marked
   ) do
-    id = group_kata_with_one_test_run
-    gid = saver.kata_manifest(id)['group_id']
-    visit "/dashboard/show/#{gid}?rag_scheme=2026"
+    visit "/dashboard/show/#{GROUP_ID}?rag_scheme=2026"
     assert_equal bulbs('2026'), sample_srcs('#rag-scheme-button')
     refute_selector('#rag-scheme-list', visible: true)
     find('#rag-scheme-button').click
@@ -62,9 +62,7 @@ class RagSchemeDashboardTest < ClientTestBase
   | included, is 30px tall with the same top, and the rag_scheme panel's
   | bulbs are round, like the dashboard's traffic-lights
   ) do
-    id = group_kata_with_one_test_run
-    gid = saver.kata_manifest(id)['group_id']
-    visit "/dashboard/show/#{gid}"
+    visit "/dashboard/show/#{GROUP_ID}"
     assert_selector('img.diff-traffic-light', wait: 10)
     boxes = evaluate_script(<<~JS)
       Object.fromEntries(Array.from(document.querySelectorAll('#controls > [id$=-panel]'))
@@ -87,9 +85,7 @@ class RagSchemeDashboardTest < ClientTestBase
   | the bulbs in a dashboard's rag_scheme panel sit centred in it,
   | with as much room below them as above
   ) do
-    id = group_kata_with_one_test_run
-    gid = saver.kata_manifest(id)['group_id']
-    visit "/dashboard/show/#{gid}"
+    visit "/dashboard/show/#{GROUP_ID}"
     assert_selector('#rag-scheme-button img.rag-scheme-sample')
     gaps = evaluate_script(<<~JS)
       (() => {
@@ -106,9 +102,7 @@ class RagSchemeDashboardTest < ClientTestBase
   | dashboard to that rag_scheme, closes the list, and keeps it in the
   | rag_scheme cookie for a reload with no rag_scheme param
   ) do
-    id = group_kata_with_one_test_run
-    gid = saver.kata_manifest(id)['group_id']
-    visit "/dashboard/show/#{gid}"
+    visit "/dashboard/show/#{GROUP_ID}"
     assert_selector('img.diff-traffic-light', wait: 10)
     find('#rag-scheme-button').click
     find('.rag-scheme-row[data-rag-scheme="2026"]').click
@@ -118,7 +112,7 @@ class RagSchemeDashboardTest < ClientTestBase
     assert_equal [], traffic_light_srcs.grep_v(%r{\A/images/traffic-light/2026/})
     assert_equal 'rag_scheme=2026', evaluate_script('document.cookie')
 
-    visit "/dashboard/show/#{gid}"
+    visit "/dashboard/show/#{GROUP_ID}"
     assert_selector('img.diff-traffic-light', wait: 10)
     assert_equal '2026', evaluate_script('document.documentElement.dataset.ragScheme')
     assert_equal [], traffic_light_srcs.grep_v(%r{\A/images/traffic-light/2026/})
@@ -128,9 +122,7 @@ class RagSchemeDashboardTest < ClientTestBase
   | choosing a row in a dashboard's rag_scheme dropdown sets the rag_scheme
   | param in the page's URL, so a reload opens in the chosen rag_scheme
   ) do
-    id = group_kata_with_one_test_run
-    gid = saver.kata_manifest(id)['group_id']
-    visit "/dashboard/show/#{gid}?rag_scheme=2020"
+    visit "/dashboard/show/#{GROUP_ID}?rag_scheme=2020"
     assert_selector('img.diff-traffic-light', wait: 10)
     find('#rag-scheme-button').click
     find('.rag-scheme-row[data-rag-scheme="2026"]').click
@@ -145,17 +137,15 @@ class RagSchemeDashboardTest < ClientTestBase
   | the review a dashboard's traffic-light opens is in the rag_scheme
   | the dashboard is in, including one chosen since the page loaded
   ) do
-    id = group_kata_with_one_test_run
-    gid = saver.kata_manifest(id)['group_id']
-    visit "/dashboard/show/#{gid}"
+    visit "/dashboard/show/#{GROUP_ID}"
     assert_selector('img.diff-traffic-light', wait: 10)
     find('#rag-scheme-button').click
     find('.rag-scheme-row[data-rag-scheme="2026"]').click
     assert_selector('img.diff-traffic-light', wait: 10)
     execute_script('window.open = (url) => { window.openedUrl = url; };')
-    find('img.diff-traffic-light').click
+    first('img.diff-traffic-light').click
     opened = URI(evaluate_script('window.openedUrl'))
-    assert_equal "/review/show/#{id}", opened.path
+    assert_equal "/review/show/#{FIRST_ROW_KATA_ID}", opened.path
     assert_equal '2026', URI.decode_www_form(opened.query).to_h['rag_scheme']
   end
 
