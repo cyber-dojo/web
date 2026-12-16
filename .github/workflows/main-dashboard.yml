@@ -16,8 +16,10 @@ on:
 
 # KOSLI_API_TOKEN is not set here. Each job that calls Kosli gets a short-lived
 # token for the vars.KOSLI_SERVICE_ACCOUNT service account, by an OIDC exchange
-# (cyber-dojo/setup-kosli-cli), which needs `id-token: write`. It arrives
-# through GITHUB_ENV, which an env: value here could hide.
+# (cyber-dojo/kosli-credentials), which needs `id-token: write`. The token
+# lasts five minutes, so the exchange is the step straight before the job's
+# Kosli steps, not at its start. It arrives through GITHUB_ENV, which an env:
+# value here could hide.
 env:
   KOSLI_AWS_BETA:      ${{ vars.KOSLI_AWS_BETA }}              # aws-beta
   KOSLI_DEBUG:         ${{ vars.KOSLI_DEBUG }}                 # true/false
@@ -93,9 +95,12 @@ jobs:
     steps:
       - uses: cyber-dojo/harden-runner@main
       - uses: cyber-dojo/setup-kosli-cli@main
+      - uses: cyber-dojo/pinned-checkout@main
+
+      - name: Get Kosli credentials
+        uses: cyber-dojo/kosli-credentials@main
         with:
           kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
-      - uses: cyber-dojo/pinned-checkout@main
 
       - name: Attest pull-request evidence to Kosli
         run:
@@ -113,13 +118,17 @@ jobs:
     steps:
       - uses: cyber-dojo/harden-runner@main
       - uses: cyber-dojo/setup-kosli-cli@main
-        with:
-          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
       - uses: cyber-dojo/pinned-checkout@main
 
       - name: Run Rubocop linter on source
         run:
           make dashboard_rubocop_lint
+
+      - name: Get Kosli credentials
+        if: ${{ github.ref == 'refs/heads/main' }}
+        uses: cyber-dojo/kosli-credentials@main
+        with:
+          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
       - name: Attest evidence to Kosli
         if: ${{ github.ref == 'refs/heads/main' }}
@@ -139,8 +148,6 @@ jobs:
     steps:
       - uses: cyber-dojo/harden-runner@main
       - uses: cyber-dojo/setup-kosli-cli@main
-        with:
-          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
       - uses: cyber-dojo/pinned-checkout@main
         with:
           fetch-depth: 0
@@ -152,6 +159,12 @@ jobs:
         with:
           projectBaseDir: app-dashboard
 
+
+      - name: Get Kosli credentials
+        if: ${{ github.ref == 'refs/heads/main' }}
+        uses: cyber-dojo/kosli-credentials@main
+        with:
+          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
       - name: Attest evidence to Kosli
         if: ${{ github.ref == 'refs/heads/main' }}
@@ -226,8 +239,6 @@ jobs:
     steps:
       - uses: cyber-dojo/harden-runner@main
       - uses: cyber-dojo/setup-kosli-cli@main
-        with:
-          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
       - uses: cyber-dojo/pinned-checkout@main
 
       - name: Download docker image
@@ -243,6 +254,12 @@ jobs:
         id: coverage
         run:
           make dashboard_coverage_server
+
+      - name: Get Kosli credentials
+        if: ${{ github.ref == 'refs/heads/main' }}
+        uses: cyber-dojo/kosli-credentials@main
+        with:
+          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
       - name: Attest JUnit test evidence to Kosli
         if: ${{ github.ref == 'refs/heads/main' }}
@@ -299,6 +316,9 @@ jobs:
     steps:
       - uses: cyber-dojo/harden-runner@main
       - uses: cyber-dojo/setup-kosli-cli@main
+
+      - name: Get Kosli credentials
+        uses: cyber-dojo/kosli-credentials@main
         with:
           kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
