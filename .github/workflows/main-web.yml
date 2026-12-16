@@ -16,8 +16,10 @@ on:
 
 # KOSLI_API_TOKEN is not set here. Each job that calls Kosli gets a short-lived
 # token for the vars.KOSLI_SERVICE_ACCOUNT service account, by an OIDC exchange
-# (cyber-dojo/setup-kosli-cli), which needs `id-token: write`. It arrives
-# through GITHUB_ENV, which an env: value here could hide.
+# (cyber-dojo/kosli-credentials), which needs `id-token: write`. The token
+# lasts five minutes, so the exchange is the step straight before the job's
+# Kosli steps, not at its start. It arrives through GITHUB_ENV, which an env:
+# value here could hide.
 env:
   KOSLI_AWS_BETA:  ${{ vars.KOSLI_AWS_BETA }}          # aws-beta
   KOSLI_DEBUG:     ${{ vars.KOSLI_DEBUG }}             # true/false
@@ -53,8 +55,6 @@ jobs:
       - uses: cyber-dojo/harden-runner@main
       - uses: cyber-dojo/pinned-checkout@main
       - uses: cyber-dojo/setup-kosli-cli@main
-        with:
-          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
       - name: Set outputs
         id: vars
@@ -99,6 +99,9 @@ jobs:
       - uses: cyber-dojo/harden-runner@main
       - uses: cyber-dojo/pinned-checkout@main
       - uses: cyber-dojo/setup-kosli-cli@main
+
+      - name: Get Kosli credentials
+        uses: cyber-dojo/kosli-credentials@main
         with:
           kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
@@ -119,12 +122,16 @@ jobs:
       - uses: cyber-dojo/harden-runner@main
       - uses: cyber-dojo/pinned-checkout@main
       - uses: cyber-dojo/setup-kosli-cli@main
-        with:
-          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
       - name: Run Rubocop linter on source
         run:
           make web_rubocop_lint
+
+      - name: Get Kosli credentials
+        if: ${{ github.ref == 'refs/heads/main' && (success() || failure()) }}
+        uses: cyber-dojo/kosli-credentials@main
+        with:
+          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
       # Both configs are attached: .rubocop.yml alone would not show which
       # cops are grandfathered, and that is what says how much the lint covers.
@@ -205,8 +212,6 @@ jobs:
       - uses: cyber-dojo/harden-runner@main
       - uses: cyber-dojo/pinned-checkout@main
       - uses: cyber-dojo/setup-kosli-cli@main
-        with:
-          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
       - name: Download the bare image
         uses: actions/download-artifact@v8
@@ -240,6 +245,12 @@ jobs:
           path: app-web/reports/bare_image_packages.txt
           if-no-files-found: error
           retention-days: 1
+
+      - name: Get Kosli credentials
+        if: ${{ github.ref == 'refs/heads/main' && (success() || failure()) }}
+        uses: cyber-dojo/kosli-credentials@main
+        with:
+          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
       # Evidence for SDLC-CTRL-0008 (Quality Assurance): test results documented
       # and linked to the artifact they tested. Attested even when the run
@@ -338,6 +349,9 @@ jobs:
       - uses: cyber-dojo/harden-runner@main
       - uses: cyber-dojo/pinned-checkout@main
       - uses: cyber-dojo/setup-kosli-cli@main
+
+      - name: Get Kosli credentials
+        uses: cyber-dojo/kosli-credentials@main
         with:
           kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
@@ -382,8 +396,6 @@ jobs:
       - uses: cyber-dojo/harden-runner@main
       - uses: cyber-dojo/pinned-checkout@main
       - uses: cyber-dojo/setup-kosli-cli@main
-        with:
-          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
       - name: Download docker image
         uses: cyber-dojo/download-artifact@main
@@ -410,6 +422,12 @@ jobs:
             COMPLIANT=true
           fi
           echo "compliant=${COMPLIANT}" >> "${GITHUB_OUTPUT}"
+
+      - name: Get Kosli credentials
+        if: ${{ github.ref == 'refs/heads/main' }}
+        uses: cyber-dojo/kosli-credentials@main
+        with:
+          kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
       - name: Attest the comparison to Kosli
         if: ${{ github.ref == 'refs/heads/main' }}
@@ -441,6 +459,9 @@ jobs:
     steps:
       - uses: cyber-dojo/harden-runner@main
       - uses: cyber-dojo/setup-kosli-cli@main
+
+      - name: Get Kosli credentials
+        uses: cyber-dojo/kosli-credentials@main
         with:
           kosli_service_account: ${{ vars.KOSLI_SERVICE_ACCOUNT }}
 
