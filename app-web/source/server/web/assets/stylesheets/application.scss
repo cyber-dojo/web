@@ -33,9 +33,10 @@
  *= depend_on diff-hover-tip.scss
  *= depend_on info.scss
  *= depend_on errors.scss
+ *= depend_on columns-row.scss
  *= depend_on kata-grid.scss
  *= depend_on kata-tabs.scss
- *= depend_on file_create_delete_rename.scss
+ *= depend_on file-create-delete-rename.scss
  *= depend_on repl-terminal.scss
  *= depend_on test-button.scss
  *= depend_on predict-checkbox.scss
@@ -85,9 +86,10 @@
 @use "diff-hover-tip.scss";
 @use "info.scss";
 @use "errors.scss";
+@use "columns-row.scss";
 @use "kata-grid.scss";
 @use "kata-tabs.scss";
-@use "file_create_delete_rename.scss";
+@use "file-create-delete-rename.scss";
 @use "repl-terminal.scss";
 @use "test-button.scss";
 @use "predict-checkbox.scss";

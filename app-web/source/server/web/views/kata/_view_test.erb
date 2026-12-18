@@ -3,12 +3,6 @@
 <%= partial('kata/file_inter_test_events') %>
 <%= partial('kata/run_tests') %>
 
-<div class="left-gutter">
-  <%= partial('kata/traffic_lights_counts') %>
-  <%= partial('kata/predict_counts') %>
-  <%= partial('shared/sponsorship') %>
-</div>
-
 <form action="/kata/run_tests/<%= @id %>" method="post">
   <input type="hidden" name="authenticity_token" value="<%= @csrf_token %>">
   <%= partial('kata/image_name') %>
@@ -16,17 +10,25 @@
   <%= partial('kata/major_index') %>
   <%= partial('kata/tab_seq') %>
   <%= partial('kata/max_seconds') %>
-  <div class="left-column">
-    <%= partial('kata/avatar_image') %>
-    <div id="test-control">
-      <%= partial('kata/test_button') %>
-      <%= partial('kata/predict_revert') %>
+  <div class="columns-row">
+    <div class="left-gutter">
+      <%= partial('kata/traffic_lights_counts') %>
+      <%= partial('kata/predict_counts') %>
+      <%= partial('shared/sponsorship') %>
     </div>
-    <%= partial('kata/file_create_rename_delete') %>
-    <%= partial('kata/filenames') %>
-  </div><div class="right-column">
-    <%= partial('kata/traffic_lights') %>
-    <%= partial('kata/tabs') %>
-    <%= partial('kata/files') %>
+    <div class="left-column">
+      <%= partial('kata/avatar_image') %>
+      <div id="test-control">
+        <%= partial('kata/test_button') %>
+        <%= partial('kata/predict_revert') %>
+      </div>
+      <%= partial('kata/file_create_rename_delete') %>
+      <%= partial('kata/filenames') %>
+    </div>
+    <div class="right-column">
+      <%= partial('kata/traffic_lights') %>
+      <%= partial('kata/tabs') %>
+      <%= partial('kata/files') %>
+    </div>
   </div>
 </form>

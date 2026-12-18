@@ -1,0 +1,9 @@
+// The kata page and the review page both lay out their left-gutter,
+// left-column and right-column as direct children of this one row.
+// A flex row never wraps, so zooming in cannot push the right-column
+// below the left-column on either page.
+.columns-row
+{
+  display: flex;
+  margin-top: 11px;
+}
