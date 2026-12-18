@@ -22,6 +22,10 @@ $(() => {
   let id = $idInput.val();
   let idType = undefined;
 
+  // Every action that opens a practice (or its dashboard) in a new tab has
+  // finished with this page, so it returns to the home page.
+  const goHome = () => $('.home-icon').click();
+
   $idInput.isDisabled = () => $idInput.attr('disabled');
   $idInput.disable = () => $idInput.attr('disabled',  true);
   $idInput.enable  = () => $idInput.attr('disabled', false);
@@ -53,6 +57,7 @@ $(() => {
             $img.click(() => {
               cd.windowOpen(`/kata/edit/${kataId}`);
               dialog.close();
+              goHome();
             });
           }
           else {
@@ -81,8 +86,9 @@ $(() => {
   const $ltfGroup = (groupId, displayName) => {
     const $enter = $('<button>', { 'type': 'button', 'class': 'medium enter group' })
       .html('start as <u>new</u> avatar');
-    // A new avatar's kata opens in a new tab. A full group closes that tab
-    // again and says so in a dialog, leaving this page as it is.
+    // A new avatar's kata opens in a new tab and this page goes home. A full
+    // group closes that tab again and says so in a dialog, leaving this page
+    // as it is.
     $enter.click(() => {
       const tab = cd.openBlankTab();
       const json = JSON.stringify({ 'id': groupId });
@@ -93,6 +99,7 @@ $(() => {
         }
         else {
           tab.location = `/kata/edit/${response.id}`;
+          goHome();
         }
       });
     });
@@ -112,7 +119,10 @@ $(() => {
     groups.forEach((group) => $ltfGroups.append($ltfGroup(group.id, group.display_name)));
     const $dashboard = $('<button>', { 'type': 'button', 'class': 'medium open dashboard' })
       .text('open dashboard');
-    $dashboard.click(() => cd.windowOpen(`/dashboard/show/${dashboardId}`));
+    $dashboard.click(() => {
+      cd.windowOpen(`/dashboard/show/${dashboardId}`);
+      goHome();
+    });
     $ltfGroups.append($dashboard).show();
   };
 
@@ -193,7 +203,7 @@ $(() => {
 
   $openSingleButton.click   (() => {
       cd.windowOpen(`/kata/edit/${urlId()}`);
-      $('.home-icon').click();
+      goHome();
   });
 
   setButtonStates();
