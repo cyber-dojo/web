@@ -88,14 +88,14 @@ $(() => {
   const handleResponse = (data) => {
     const { light, outcome, stdout, stderr, status, log, created, changed } = data;
 
-    refreshFromTest(light, stdout, stderr, status, created, changed);
+    refreshFromTest(light, outcome, stdout, stderr, status, created, changed);
     if (runNeedsReverting(outcome)) {
       revert();
     }
     showInfoDialogs(outcome, log);
   };
 
-  const refreshFromTest = (light, stdout, stderr, status, created, changed) => {
+  const refreshFromTest = (light, outcome, stdout, stderr, status, created, changed) => {
     // The browser owns the light number: a [test] is a light action, so take the
     // next major locally (a light's minor is 0) rather than reading it from the
     // saver write response.
@@ -105,7 +105,13 @@ $(() => {
     updateChangedFiles(changed);
     cd.kata.filenames.refresh();
     cd.kata.editor.output(stdout, stderr, status);
-    cd.kata.tabs.output().click();
+    // A run that timed out having printed nothing leaves the file being
+    // edited in view behind the timed-out dialog, rather than a blank
+    // output pane. Every other run shows its output, blank or not.
+    const timedOutBlank = (outcome === 'timed_out') && ((stdout + stderr).trim() === '');
+    if (!timedOutBlank) {
+      cd.kata.tabs.output().click();
+    }
     cd.kata.appendTrafficLight(light, {scrollIntoView:true});
     cd.kata.setupPrediction();
   };
