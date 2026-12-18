@@ -6,9 +6,7 @@
 {
   .review-grid
   {
-    display: flex;
     @include fonts.non-code-font();
-    margin-top: 11px;
     padding: 0px;
     background: colors.$darker-color;
     color: colors.$lighter-color;
@@ -24,7 +22,6 @@
   {
     height: grid-sizes.$column-height;
     max-height: grid-sizes.$column-height;
-    display: inline-block;
     margin-top: 1px;
     // The same as the kata page's, so the counts stay put across the toggle.
     padding-left: 8px;

@@ -2,15 +2,11 @@
 
 #kata-page
 {
-  display: flex;
-  margin-top: 11px;
-
   .left-column
   {
     width: grid-sizes.$left-column-width; // Controls width of filenames
     height: grid-sizes.$column-height;
     max-height: grid-sizes.$column-height;
-    display: inline-block;
     margin: { top:2px; }
   }
   .right-column
@@ -18,15 +14,12 @@
     width: grid-sizes.$right-column-width;
     height: grid-sizes.$column-height;
     max-height: grid-sizes.$column-height;
-    display: inline-block;
-    vertical-align: top;
     margin-top: 2px;
   }
   .left-gutter
   {
     height: grid-sizes.$column-height;
     max-height: grid-sizes.$column-height;
-    display: inline-block;
     margin-top: 1px;
     // With the counts' own 8px, the gap to the bar matches the 16px above.
     padding-left: 8px;
