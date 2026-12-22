@@ -1,4 +1,4 @@
-FROM ghcr.io/cyber-dojo/sinatra-base:9408cda@sha256:b978332c0892838e487be5fe98e50bef8669877c34acdd8f8f7a989ec2ad9615 AS base
+FROM ghcr.io/cyber-dojo/sinatra-base:9b85914@sha256:77f5d7441a2ead36920f63d9c95ce9c05edd45ef9ea71999e618cd119faf3128 AS base
 # The FROM statement above is typically set via an automated pull-request from the sinatra-base repo
 
 # path_coverage measures which paths through each decision and method the
